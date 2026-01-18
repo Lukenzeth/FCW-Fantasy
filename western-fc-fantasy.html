@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Western FC Fantasy League</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e3a6e;
+            --primary-light: #2d5a9e;
+            --accent: #f4a820;
+            --accent-glow: #ffc107;
+            --dark: #0d1b30;
+            --darker: #060d18;
+            --surface: #132240;
+            --surface-light: #1e3560;
+            --text: #e8f0ff;
+            --text-muted: #8fa8c8;
+            --danger: #dc3545;
+            --success: #28a745;
+            --warning: #ffc107;
+            --gradient-gold: linear-gradient(135deg, #f4a820 0%, #ffc107 50%, #e69b00 100%);
+            --gradient-pitch: linear-gradient(180deg, #1e3a6e 0%, #0d1b30 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            background: var(--darker);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Pitch pattern background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 40px,
+                    rgba(26, 71, 42, 0.1) 40px,
+                    rgba(26, 71, 42, 0.1) 80px
+                ),
+                var(--gradient-pitch);
+            z-index: -1;
+        }
+
+        h1, h2, h3, h4, h5 {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(180deg, var(--dark) 0%, transparent 100%);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(244, 196, 48, 0.2);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 0 20px rgba(244, 196, 48, 0.4);
+        }
+
+        .logo-text {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--gradient-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 2px solid var(--primary-light);
+            color: var(--text);
+            padding: 0.6rem 1.2rem;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--primary);
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 0 15px rgba(244, 196, 48, 0.2);
+        }
+
+        /* Main content */
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--primary-light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--primary-light);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: var(--accent);
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--primary);
+            border: 2px solid var(--primary-light);
+            color: var(--text);
+            padding: 0.7rem 1.5rem;
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: var(--primary-light);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(244, 196, 48, 0.2);
+        }
+
+        .btn-accent {
+            background: var(--gradient-gold);
+            border-color: var(--accent);
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        .btn-accent:hover {
+            box-shadow: 0 0 25px rgba(244, 196, 48, 0.5);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            border-color: #a71d2a;
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: var(--dark);
+            border: 2px solid var(--primary-light);
+            border-radius: 4px;
+            color: var(--text);
+            font-family: 'Source Sans Pro', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 10px rgba(244, 196, 48, 0.2);
+        }
+
+        .form-select option {
+            background: var(--dark);
+        }
+
+        /* Grid layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-3 { grid-template-columns: repeat(2, 1fr); }
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .header-content { flex-direction: column; gap: 1rem; }
+            .nav { flex-wrap: wrap; justify-content: center; }
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--primary-light);
+        }
+
+        th {
+            background: var(--dark);
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            font-size: 0.85rem;
+        }
+
+        tr:hover {
+            background: var(--surface-light);
+        }
+
+        /* Leaderboard specific */
+        .rank-cell {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .rank-1 { color: #ffd700; }
+        .rank-2 { color: #c0c0c0; }
+        .rank-3 { color: #cd7f32; }
+
+        .trophy {
+            font-size: 1.5rem;
+            margin-right: 0.5rem;
+        }
+
+        /* Player cards */
+        .player-card {
+            background: var(--surface);
+            border: 2px solid var(--primary-light);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .player-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-gold);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .player-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .player-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .player-card.selected {
+            border-color: var(--accent);
+            background: var(--surface-light);
+        }
+
+        .player-card.selected::before {
+            transform: scaleX(1);
+        }
+
+        .player-avatar {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-gold);
+            border-radius: 50%;
+            margin: 0 auto 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .player-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .player-position {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .player-points {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.4rem;
+            color: var(--accent);
+        }
+
+        .player-price {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Position badges */
+        .position-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .position-GK { background: #f39c12; color: #000; }
+        .position-DEF { background: #3498db; color: #fff; }
+        .position-MID { background: #2ecc71; color: #000; }
+        .position-FWD { background: #e74c3c; color: #fff; }
+
+        /* Stats display */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-item {
+            background: var(--dark);
+            padding: 1rem;
+            border-radius: 6px;
+            text-align: center;
+            border: 1px solid var(--primary-light);
+        }
+
+        .stat-value {
+            font-family: 'Oswald', sans-serif;
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* Pitch visualization */
+        .pitch {
+            background: linear-gradient(180deg, #1a5c2e 0%, #145024 50%, #1a5c2e 100%);
+            border-radius: 8px;
+            padding: 2rem;
+            position: relative;
+            min-height: 500px;
+            border: 3px solid var(--accent);
+            margin-bottom: 1.5rem;
+        }
+
+        .pitch::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .pitch::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+        }
+
+        .pitch-row {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .pitch-player {
+            background: var(--surface);
+            border: 2px solid var(--primary-light);
+            border-radius: 8px;
+            padding: 0.8rem;
+            text-align: center;
+            min-width: 100px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .pitch-player:hover {
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+
+        .pitch-player.empty {
+            border-style: dashed;
+            opacity: 0.6;
+        }
+
+        .pitch-player-name {
+            font-family: 'Oswald', sans-serif;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .pitch-player-points {
+            font-size: 0.75rem;
+            color: var(--accent);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--surface);
+            border: 2px solid var(--primary-light);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--text);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 0.5rem;
+        }
+
+        .tab {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.8rem 1.5rem;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab::after {
+            content: '';
+            position: absolute;
+            bottom: -0.5rem;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .tab:hover {
+            color: var(--text);
+        }
+
+        .tab.active {
+            color: var(--accent);
+        }
+
+        .tab.active::after {
+            transform: scaleX(1);
+        }
+
+        /* File upload */
+        .file-upload {
+            border: 2px dashed var(--primary-light);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload:hover {
+            border-color: var(--accent);
+            background: var(--surface-light);
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        .file-upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Week selector */
+        .week-selector {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .week-nav {
+            background: var(--surface);
+            border: 2px solid var(--primary-light);
+            color: var(--text);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .week-nav:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .week-display {
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.5rem;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 1001;
+        }
+
+        .toast {
+            background: var(--surface);
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .toast.success { border-color: var(--success); }
+        .toast.error { border-color: var(--danger); }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Dashboard stats */
+        .dashboard-hero {
+            background: var(--gradient-pitch);
+            border: 2px solid var(--primary-light);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-hero::after {
+            content: '⚽';
+            position: absolute;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 8rem;
+            opacity: 0.1;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: var(--gradient-gold);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* Search */
+        .search-box {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 2.5rem;
+            background: var(--dark);
+            border: 2px solid var(--primary-light);
+            border-radius: 4px;
+            color: var(--text);
+            font-size: 1rem;
+        }
+
+        .search-box::before {
+            content: '🔍';
+            position: absolute;
+            left: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* Budget display */
+        .budget-bar {
+            background: var(--dark);
+            border-radius: 20px;
+            height: 24px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .budget-fill {
+            height: 100%;
+            background: var(--gradient-gold);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .budget-fill.warning { background: linear-gradient(90deg, var(--warning), #ff9800); }
+        .budget-fill.danger { background: linear-gradient(90deg, var(--danger), #ff5252); }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--primary-light);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .main { padding: 1rem; }
+            .hero-title { font-size: 1.8rem; }
+            .pitch { padding: 1rem; min-height: 400px; }
+            .pitch-row { gap: 0.5rem; }
+            .pitch-player { min-width: 70px; padding: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <img src="data:image/jpeg;base64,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" alt="Western FC" style="height: 50px; border-radius: 50%;">
+                <div class="logo-text">Western FC Fantasy</div>
+            </div>
+            <nav class="nav">
+                <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+                <button class="nav-btn" data-page="my-team">My Team</button>
+                <button class="nav-btn" data-page="players">Players</button>
+                <button class="nav-btn" data-page="leaderboard">Leaderboard</button>
+                <button class="nav-btn" data-page="admin" id="admin-nav-btn">🔒 Admin</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page active">
+            <div class="dashboard-hero">
+                <h1 class="hero-title">Western FC Fantasy League</h1>
+                <p class="hero-subtitle">Gameweek <span id="current-gameweek">1</span> • New Plymouth</p>
+            </div>
+
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Your Points</h3>
+                    </div>
+                    <div class="stat-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="user-total-points">0</div>
+                            <div class="stat-label">Total</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="user-week-points">0</div>
+                            <div class="stat-label">This Week</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Your Rank</h3>
+                    </div>
+                    <div class="stat-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="user-rank">-</div>
+                            <div class="stat-label">Overall</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="user-week-rank">-</div>
+                            <div class="stat-label">This Week</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">League Stats</h3>
+                    </div>
+                    <div class="stat-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="total-managers">0</div>
+                            <div class="stat-label">Managers</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="total-players">0</div>
+                            <div class="stat-label">Players</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Top Scorers This Week</h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Player</th>
+                                    <th>Position</th>
+                                    <th>Points</th>
+                                </tr>
+                            </thead>
+                            <tbody id="top-scorers-table">
+                                <tr><td colspan="3" class="empty-state">No data yet</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Transfers</h3>
+                    </div>
+                    <div id="recent-transfers">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🔄</div>
+                            <p>No recent transfers</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Team Page -->
+        <div id="my-team" class="page">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Squad Selection</h3>
+                    <div>
+                        <span id="team-budget-display">Budget: £100.0m</span>
+                    </div>
+                </div>
+                
+                <div class="budget-bar">
+                    <div class="budget-fill" id="budget-bar-fill" style="width: 100%">100%</div>
+                </div>
+
+                <div class="pitch">
+                    <div class="pitch-row" id="pitch-gk"></div>
+                    <div class="pitch-row" id="pitch-def"></div>
+                    <div class="pitch-row" id="pitch-mid"></div>
+                    <div class="pitch-row" id="pitch-fwd"></div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn btn-accent" onclick="saveTeam()">💾 Save Team</button>
+                    <button class="btn" onclick="autoPickTeam()">🎲 Auto Pick</button>
+                    <button class="btn btn-danger" onclick="clearTeam()">🗑️ Clear Team</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Available Players</h3>
+                </div>
+                
+                <div class="tabs">
+                    <button class="tab active" data-position="all">All</button>
+                    <button class="tab" data-position="GK">GK</button>
+                    <button class="tab" data-position="DEF">DEF</button>
+                    <button class="tab" data-position="MID">MID</button>
+                    <button class="tab" data-position="FWD">FWD</button>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="player-search" placeholder="Search players...">
+                </div>
+
+                <div class="grid-4" id="available-players"></div>
+            </div>
+        </div>
+
+        <!-- Players Page -->
+        <div id="players" class="page">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">All Players</h3>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="all-player-search" placeholder="Search players...">
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Position</th>
+                                <th>Price</th>
+                                <th>Total Pts</th>
+                                <th>Week Pts</th>
+                                <th>Goals</th>
+                                <th>Assists</th>
+                                <th>Clean Sheets</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-players-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Page -->
+        <div id="leaderboard" class="page">
+            <div class="week-selector">
+                <button class="week-nav" onclick="changeLeaderboardWeek(-1)">◀</button>
+                <div class="week-display" id="leaderboard-week">Overall</div>
+                <button class="week-nav" onclick="changeLeaderboardWeek(1)">▶</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">🏆 Leaderboard</h3>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Manager</th>
+                                <th>Team Name</th>
+                                <th>GW Points</th>
+                                <th>Total Points</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Page -->
+        <div id="admin" class="page">
+            <!-- Admin Login -->
+            <div id="admin-login" class="card" style="max-width: 400px; margin: 2rem auto;">
+                <div class="card-header">
+                    <h3 class="card-title">🔒 Admin Login</h3>
+                </div>
+                <form id="admin-login-form">
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="password" class="form-input" id="admin-password" placeholder="Enter admin password" required>
+                    </div>
+                    <button type="submit" class="btn btn-accent" style="width: 100%;">🔓 Unlock Admin</button>
+                </form>
+                <p style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+                    Default password: <code>western2024</code><br>
+                    Change it in the settings below once logged in.
+                </p>
+            </div>
+
+            <!-- Admin Content (hidden until authenticated) -->
+            <div id="admin-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Add New Player</h3>
+                    </div>
+                    <form id="add-player-form">
+                        <div class="form-group">
+                            <label class="form-label">Player Name</label>
+                            <input type="text" class="form-input" id="new-player-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Position</label>
+                            <select class="form-select" id="new-player-position" required>
+                                <option value="GK">Goalkeeper (GK)</option>
+                                <option value="DEF">Defender (DEF)</option>
+                                <option value="MID">Midfielder (MID)</option>
+                                <option value="FWD">Forward (FWD)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Price (£m)</label>
+                            <input type="number" class="form-input" id="new-player-price" step="0.1" min="0.1" max="15" value="5.0" required>
+                        </div>
+                        <button type="submit" class="btn btn-accent">➕ Add Player</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Add New Manager</h3>
+                    </div>
+                    <form id="add-manager-form">
+                        <div class="form-group">
+                            <label class="form-label">Manager Name</label>
+                            <input type="text" class="form-input" id="new-manager-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Team Name</label>
+                            <input type="text" class="form-input" id="new-team-name" required>
+                        </div>
+                        <button type="submit" class="btn btn-accent">➕ Add Manager</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Upload Weekly Stats</h3>
+                </div>
+                
+                <div class="week-selector">
+                    <label class="form-label" style="margin: 0;">Gameweek:</label>
+                    <select class="form-select" id="stats-gameweek" style="width: auto;">
+                        <option value="1">Week 1</option>
+                        <option value="2">Week 2</option>
+                        <option value="3">Week 3</option>
+                        <option value="4">Week 4</option>
+                        <option value="5">Week 5</option>
+                    </select>
+                </div>
+
+                <div class="file-upload" id="stats-upload">
+                    <input type="file" id="stats-file" accept=".csv,.json">
+                    <div class="file-upload-icon">📊</div>
+                    <p><strong>Click to upload stats file</strong></p>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Accepts CSV or JSON format</p>
+                </div>
+
+                <div style="margin-top: 1rem;">
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">
+                        <strong>CSV Format:</strong> name,goals,assists,clean_sheet,yellow_cards,red_cards,minutes_played<br>
+                        <strong>JSON Format:</strong> Array of objects with same fields
+                    </p>
+                </div>
+
+                <div id="stats-preview" style="margin-top: 1rem;"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Manual Stats Entry</h3>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Select Player</label>
+                    <select class="form-select" id="manual-stats-player"></select>
+                </div>
+
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label class="form-label">Goals</label>
+                        <input type="number" class="form-input" id="manual-goals" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Assists</label>
+                        <input type="number" class="form-input" id="manual-assists" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Clean Sheet</label>
+                        <select class="form-select" id="manual-clean-sheet">
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Yellow Cards</label>
+                        <input type="number" class="form-input" id="manual-yellows" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Red Card</label>
+                        <select class="form-select" id="manual-red">
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Minutes Played</label>
+                        <input type="number" class="form-input" id="manual-minutes" min="0" max="90" value="0">
+                    </div>
+                </div>
+
+                <button class="btn btn-accent" onclick="submitManualStats()">💾 Save Stats</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Points System</h3>
+                </div>
+                <div class="grid-2">
+                    <div>
+                        <h4 style="color: var(--accent); margin-bottom: 1rem;">Positive Points</h4>
+                        <ul style="list-style: none;">
+                            <li>🎯 Goal (FWD): +4 pts</li>
+                            <li>🎯 Goal (MID): +5 pts</li>
+                            <li>🎯 Goal (DEF/GK): +6 pts</li>
+                            <li>🅰️ Assist: +3 pts</li>
+                            <li>🧤 Clean Sheet (GK/DEF): +4 pts</li>
+                            <li>🧤 Clean Sheet (MID): +1 pt</li>
+                            <li>⏱️ Playing 60+ mins: +2 pts</li>
+                            <li>⏱️ Playing 1-59 mins: +1 pt</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--danger); margin-bottom: 1rem;">Negative Points</h4>
+                        <ul style="list-style: none;">
+                            <li>🟨 Yellow Card: -1 pt</li>
+                            <li>🟥 Red Card: -3 pts</li>
+                            <li>🥅 2 Goals Conceded (GK/DEF): -1 pt</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">⚙️ Data Management</h3>
+                </div>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn" onclick="exportData()">📤 Export All Data</button>
+                    <button class="btn" onclick="document.getElementById('import-file').click()">📥 Import Data</button>
+                    <input type="file" id="import-file" accept=".json" style="display: none;">
+                    <button class="btn btn-danger" onclick="resetAllData()">🗑️ Reset Everything</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">🔑 Change Admin Password</h3>
+                </div>
+                <form id="change-password-form">
+                    <div class="form-group">
+                        <label class="form-label">Current Password</label>
+                        <input type="password" class="form-input" id="current-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">New Password</label>
+                        <input type="password" class="form-input" id="new-password" required minlength="4">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm New Password</label>
+                        <input type="password" class="form-input" id="confirm-password" required minlength="4">
+                    </div>
+                    <button type="submit" class="btn btn-accent">🔐 Update Password</button>
+                </form>
+            </div>
+
+            <div style="margin-top: 1rem;">
+                <button class="btn" onclick="lockAdmin()">🔒 Lock Admin Panel</button>
+            </div>
+            </div><!-- end admin-content -->
+        </div>
+    </main>
+
+    <!-- Player Selection Modal -->
+    <div class="modal-overlay" id="player-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Select Player</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modal-players"></div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script>
+        // =====================================================
+        // DATA STORAGE & INITIALIZATION
+        // =====================================================
+        
+        const DEFAULT_DATA = {
+            players: [
+                // Players from CSV - update positions and prices as needed
+                { id: 1, name: "John Smith", position: "GK", price: 5.0, totalPoints: 0, weeklyPoints: {} },
+                { id: 2, name: "Mike Johnson", position: "DEF", price: 5.5, totalPoints: 0, weeklyPoints: {} },
+                { id: 3, name: "Tom Williams", position: "DEF", price: 5.0, totalPoints: 0, weeklyPoints: {} },
+                { id: 4, name: "Chris Brown", position: "DEF", price: 4.5, totalPoints: 0, weeklyPoints: {} },
+                { id: 5, name: "James Davis", position: "DEF", price: 4.5, totalPoints: 0, weeklyPoints: {} },
+                { id: 6, name: "David Wilson", position: "MID", price: 6.5, totalPoints: 0, weeklyPoints: {} },
+                { id: 7, name: "Steve Taylor", position: "MID", price: 5.5, totalPoints: 0, weeklyPoints: {} },
+                { id: 8, name: "Paul Anderson", position: "MID", price: 5.5, totalPoints: 0, weeklyPoints: {} },
+                { id: 9, name: "Mark Thomas", position: "MID", price: 5.0, totalPoints: 0, weeklyPoints: {} },
+                { id: 10, name: "Gary Jackson", position: "FWD", price: 7.0, totalPoints: 0, weeklyPoints: {} },
+                { id: 11, name: "Kevin White", position: "FWD", price: 6.5, totalPoints: 0, weeklyPoints: {} },
+            ],
+            managers: [
+                { id: 1, name: "Demo Manager", teamName: "Demo FC", squad: [], totalPoints: 0, weeklyPoints: {} }
+            ],
+            currentGameweek: 1,
+            currentManagerId: 1,
+            weeklyStats: {},
+            adminPassword: 'western2024'  // Default password - CHANGE THIS!
+        };
+
+        let gameData = loadData();
+        let isAdminUnlocked = false;  // Session-based admin access
+
+        function loadData() {
+            const saved = localStorage.getItem('fantasyLeagueData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                // Ensure adminPassword exists for older data
+                if (!data.adminPassword) {
+                    data.adminPassword = 'admin123';
+                }
+                return data;
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function saveData() {
+            localStorage.setItem('fantasyLeagueData', JSON.stringify(gameData));
+        }
+
+        // =====================================================
+        // ADMIN AUTHENTICATION
+        // =====================================================
+        
+        function checkAdminPassword(password) {
+            return password === gameData.adminPassword;
+        }
+
+        function unlockAdmin() {
+            isAdminUnlocked = true;
+            document.getElementById('admin-login').style.display = 'none';
+            document.getElementById('admin-content').style.display = 'block';
+            document.getElementById('admin-nav-btn').innerHTML = '🔓 Admin';
+            renderAdmin();
+        }
+
+        function lockAdmin() {
+            isAdminUnlocked = false;
+            document.getElementById('admin-login').style.display = 'block';
+            document.getElementById('admin-content').style.display = 'none';
+            document.getElementById('admin-nav-btn').innerHTML = '🔒 Admin';
+            document.getElementById('admin-password').value = '';
+            showToast('Admin panel locked', 'success');
+        }
+
+        // Admin login form handler
+        document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const password = document.getElementById('admin-password').value;
+            
+            if (checkAdminPassword(password)) {
+                unlockAdmin();
+                showToast('Admin access granted!', 'success');
+            } else {
+                showToast('Incorrect password!', 'error');
+                document.getElementById('admin-password').value = '';
+            }
+        });
+
+        // Change password form handler
+        document.getElementById('change-password-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const currentPwd = document.getElementById('current-password').value;
+            const newPwd = document.getElementById('new-password').value;
+            const confirmPwd = document.getElementById('confirm-password').value;
+            
+            if (!checkAdminPassword(currentPwd)) {
+                showToast('Current password is incorrect!', 'error');
+                return;
+            }
+            
+            if (newPwd !== confirmPwd) {
+                showToast('New passwords do not match!', 'error');
+                return;
+            }
+            
+            if (newPwd.length < 4) {
+                showToast('Password must be at least 4 characters!', 'error');
+                return;
+            }
+            
+            gameData.adminPassword = newPwd;
+            saveData();
+            
+            document.getElementById('current-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-password').value = '';
+            
+            showToast('Password changed successfully!', 'success');
+        });
+
+        // =====================================================
+        // POINTS CALCULATION SYSTEM
+        // =====================================================
+        
+        const POINTS_SYSTEM = {
+            goal: { GK: 6, DEF: 6, MID: 5, FWD: 4 },
+            assist: 3,
+            cleanSheet: { GK: 4, DEF: 4, MID: 1, FWD: 0 },
+            yellowCard: -1,
+            redCard: -3,
+            minutes60Plus: 2,
+            minutes1to59: 1,
+            goalsConceded2: { GK: -1, DEF: -1, MID: 0, FWD: 0 }
+        };
+
+        function calculatePoints(stats, position) {
+            let points = 0;
+            
+            // Goals
+            points += (stats.goals || 0) * POINTS_SYSTEM.goal[position];
+            
+            // Assists
+            points += (stats.assists || 0) * POINTS_SYSTEM.assist;
+            
+            // Clean sheet
+            if (stats.clean_sheet) {
+                points += POINTS_SYSTEM.cleanSheet[position];
+            }
+            
+            // Minutes played
+            if (stats.minutes_played >= 60) {
+                points += POINTS_SYSTEM.minutes60Plus;
+            } else if (stats.minutes_played > 0) {
+                points += POINTS_SYSTEM.minutes1to59;
+            }
+            
+            // Yellow cards
+            points += (stats.yellow_cards || 0) * POINTS_SYSTEM.yellowCard;
+            
+            // Red card
+            if (stats.red_card) {
+                points += POINTS_SYSTEM.redCard;
+            }
+            
+            // Goals conceded (for every 2)
+            const goalsConceded = stats.goals_conceded || 0;
+            const concededPenalty = Math.floor(goalsConceded / 2) * POINTS_SYSTEM.goalsConceded2[position];
+            points += concededPenalty;
+            
+            return points;
+        }
+
+        // =====================================================
+        // NAVIGATION
+        // =====================================================
+        
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const page = btn.dataset.page;
+                showPage(page);
+            });
+        });
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(pageId).classList.add('active');
+            document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
+            
+            // Refresh page content
+            if (pageId === 'dashboard') renderDashboard();
+            if (pageId === 'my-team') renderMyTeam();
+            if (pageId === 'players') renderPlayersPage();
+            if (pageId === 'leaderboard') renderLeaderboard();
+            if (pageId === 'admin') {
+                // Show login or content based on auth status
+                if (isAdminUnlocked) {
+                    document.getElementById('admin-login').style.display = 'none';
+                    document.getElementById('admin-content').style.display = 'block';
+                    renderAdmin();
+                } else {
+                    document.getElementById('admin-login').style.display = 'block';
+                    document.getElementById('admin-content').style.display = 'none';
+                }
+            }
+        }
+
+        // =====================================================
+        // DASHBOARD
+        // =====================================================
+        
+        function renderDashboard() {
+            const manager = getCurrentManager();
+            const gw = gameData.currentGameweek;
+            
+            document.getElementById('current-gameweek').textContent = gw;
+            document.getElementById('user-total-points').textContent = manager.totalPoints;
+            document.getElementById('user-week-points').textContent = manager.weeklyPoints[gw] || 0;
+            
+            // Calculate ranks
+            const sortedManagers = [...gameData.managers].sort((a, b) => b.totalPoints - a.totalPoints);
+            const overallRank = sortedManagers.findIndex(m => m.id === manager.id) + 1;
+            document.getElementById('user-rank').textContent = overallRank;
+            
+            const weekSorted = [...gameData.managers].sort((a, b) => 
+                (b.weeklyPoints[gw] || 0) - (a.weeklyPoints[gw] || 0)
+            );
+            const weekRank = weekSorted.findIndex(m => m.id === manager.id) + 1;
+            document.getElementById('user-week-rank').textContent = weekRank;
+            
+            document.getElementById('total-managers').textContent = gameData.managers.length;
+            document.getElementById('total-players').textContent = gameData.players.length;
+            
+            // Top scorers this week
+            const playersWithWeekPoints = gameData.players
+                .map(p => ({
+                    ...p,
+                    weekPoints: p.weeklyPoints[gw] || 0
+                }))
+                .filter(p => p.weekPoints > 0)
+                .sort((a, b) => b.weekPoints - a.weekPoints)
+                .slice(0, 5);
+            
+            const topScorersHtml = playersWithWeekPoints.length > 0 
+                ? playersWithWeekPoints.map(p => `
+                    <tr>
+                        <td>${p.name}</td>
+                        <td><span class="position-badge position-${p.position}">${p.position}</span></td>
+                        <td style="color: var(--accent); font-weight: 600;">${p.weekPoints}</td>
+                    </tr>
+                `).join('')
+                : '<tr><td colspan="3" class="empty-state">No stats for this week yet</td></tr>';
+            
+            document.getElementById('top-scorers-table').innerHTML = topScorersHtml;
+        }
+
+        function getCurrentManager() {
+            return gameData.managers.find(m => m.id === gameData.currentManagerId) || gameData.managers[0];
+        }
+
+        // =====================================================
+        // MY TEAM
+        // =====================================================
+        
+        const FORMATION = { GK: 1, DEF: 4, MID: 4, FWD: 2 };
+        const BUDGET = 100;
+        let selectedPosition = 'all';
+
+        function renderMyTeam() {
+            const manager = getCurrentManager();
+            renderPitch(manager.squad);
+            renderAvailablePlayers();
+            updateBudget(manager.squad);
+        }
+
+        function renderPitch(squad) {
+            const positions = ['GK', 'DEF', 'MID', 'FWD'];
+            const gw = gameData.currentGameweek;
+            
+            positions.forEach(pos => {
+                const container = document.getElementById(`pitch-${pos.toLowerCase()}`);
+                const count = FORMATION[pos];
+                const playersInPos = squad.filter(id => {
+                    const player = gameData.players.find(p => p.id === id);
+                    return player && player.position === pos;
+                });
+                
+                let html = '';
+                for (let i = 0; i < count; i++) {
+                    const playerId = playersInPos[i];
+                    if (playerId) {
+                        const player = gameData.players.find(p => p.id === playerId);
+                        const weekPoints = player.weeklyPoints[gw] || 0;
+                        html += `
+                            <div class="pitch-player" onclick="removeFromSquad(${playerId})">
+                                <div class="pitch-player-name">${player.name.split(' ').pop()}</div>
+                                <div class="pitch-player-points">${weekPoints} pts</div>
+                            </div>
+                        `;
+                    } else {
+                        html += `
+                            <div class="pitch-player empty" onclick="openPlayerModal('${pos}')">
+                                <div class="pitch-player-name">+ Add ${pos}</div>
+                            </div>
+                        `;
+                    }
+                }
+                container.innerHTML = html;
+            });
+        }
+
+        function renderAvailablePlayers() {
+            const manager = getCurrentManager();
+            const search = document.getElementById('player-search').value.toLowerCase();
+            
+            let players = gameData.players.filter(p => !manager.squad.includes(p.id));
+            
+            if (selectedPosition !== 'all') {
+                players = players.filter(p => p.position === selectedPosition);
+            }
+            
+            if (search) {
+                players = players.filter(p => p.name.toLowerCase().includes(search));
+            }
+            
+            const html = players.map(p => `
+                <div class="player-card" onclick="addToSquad(${p.id})">
+                    <div class="player-avatar">${p.name.charAt(0)}</div>
+                    <div class="player-name">${p.name}</div>
+                    <div class="player-position">
+                        <span class="position-badge position-${p.position}">${p.position}</span>
+                    </div>
+                    <div class="player-points">${p.totalPoints} pts</div>
+                    <div class="player-price">£${p.price.toFixed(1)}m</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('available-players').innerHTML = html || 
+                '<div class="empty-state"><div class="empty-state-icon">🔍</div><p>No players found</p></div>';
+        }
+
+        function addToSquad(playerId) {
+            const manager = getCurrentManager();
+            const player = gameData.players.find(p => p.id === playerId);
+            
+            if (manager.squad.includes(playerId)) {
+                showToast('Player already in squad', 'error');
+                return;
+            }
+            
+            const positionCount = manager.squad.filter(id => {
+                const p = gameData.players.find(pl => pl.id === id);
+                return p && p.position === player.position;
+            }).length;
+            
+            if (positionCount >= FORMATION[player.position]) {
+                showToast(`Max ${FORMATION[player.position]} ${player.position}s allowed`, 'error');
+                return;
+            }
+            
+            const currentSpend = calculateSquadCost(manager.squad);
+            if (currentSpend + player.price > BUDGET) {
+                showToast('Not enough budget!', 'error');
+                return;
+            }
+            
+            manager.squad.push(playerId);
+            saveData();
+            renderMyTeam();
+            showToast(`${player.name} added to squad`, 'success');
+        }
+
+        function removeFromSquad(playerId) {
+            const manager = getCurrentManager();
+            const player = gameData.players.find(p => p.id === playerId);
+            
+            manager.squad = manager.squad.filter(id => id !== playerId);
+            saveData();
+            renderMyTeam();
+            showToast(`${player.name} removed from squad`, 'success');
+        }
+
+        function calculateSquadCost(squad) {
+            return squad.reduce((total, id) => {
+                const player = gameData.players.find(p => p.id === id);
+                return total + (player ? player.price : 0);
+            }, 0);
+        }
+
+        function updateBudget(squad) {
+            const spent = calculateSquadCost(squad);
+            const remaining = BUDGET - spent;
+            const percentage = (remaining / BUDGET) * 100;
+            
+            document.getElementById('team-budget-display').textContent = `Budget: £${remaining.toFixed(1)}m remaining`;
+            
+            const bar = document.getElementById('budget-bar-fill');
+            bar.style.width = `${percentage}%`;
+            bar.textContent = `£${remaining.toFixed(1)}m`;
+            
+            bar.classList.remove('warning', 'danger');
+            if (percentage < 20) bar.classList.add('danger');
+            else if (percentage < 40) bar.classList.add('warning');
+        }
+
+        function saveTeam() {
+            const manager = getCurrentManager();
+            if (manager.squad.length !== 11) {
+                showToast('You need exactly 11 players!', 'error');
+                return;
+            }
+            saveData();
+            showToast('Team saved successfully!', 'success');
+        }
+
+        function autoPickTeam() {
+            const manager = getCurrentManager();
+            manager.squad = [];
+            
+            const positions = ['GK', 'DEF', 'MID', 'FWD'];
+            let budget = BUDGET;
+            
+            positions.forEach(pos => {
+                const count = FORMATION[pos];
+                const available = gameData.players
+                    .filter(p => p.position === pos && !manager.squad.includes(p.id) && p.price <= budget)
+                    .sort((a, b) => b.totalPoints - a.totalPoints);
+                
+                for (let i = 0; i < count && i < available.length; i++) {
+                    if (available[i].price <= budget) {
+                        manager.squad.push(available[i].id);
+                        budget -= available[i].price;
+                    }
+                }
+            });
+            
+            saveData();
+            renderMyTeam();
+            showToast('Auto-picked team!', 'success');
+        }
+
+        function clearTeam() {
+            if (!confirm('Clear your entire squad?')) return;
+            const manager = getCurrentManager();
+            manager.squad = [];
+            saveData();
+            renderMyTeam();
+            showToast('Squad cleared', 'success');
+        }
+
+        // Position filter tabs
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                selectedPosition = tab.dataset.position;
+                renderAvailablePlayers();
+            });
+        });
+
+        // Search
+        document.getElementById('player-search').addEventListener('input', renderAvailablePlayers);
+
+        function openPlayerModal(position) {
+            selectedPosition = position;
+            document.querySelectorAll('.tab').forEach(t => {
+                t.classList.toggle('active', t.dataset.position === position);
+            });
+            renderAvailablePlayers();
+        }
+
+        function closeModal() {
+            document.getElementById('player-modal').classList.remove('active');
+        }
+
+        // =====================================================
+        // PLAYERS PAGE
+        // =====================================================
+        
+        function renderPlayersPage() {
+            const gw = gameData.currentGameweek;
+            const search = document.getElementById('all-player-search').value.toLowerCase();
+            
+            let players = [...gameData.players];
+            if (search) {
+                players = players.filter(p => p.name.toLowerCase().includes(search));
+            }
+            
+            players.sort((a, b) => b.totalPoints - a.totalPoints);
+            
+            const html = players.map(p => {
+                const weekStats = gameData.weeklyStats[gw]?.[p.id] || {};
+                return `
+                    <tr>
+                        <td><strong>${p.name}</strong></td>
+                        <td><span class="position-badge position-${p.position}">${p.position}</span></td>
+                        <td>£${p.price.toFixed(1)}m</td>
+                        <td style="color: var(--accent); font-weight: 600;">${p.totalPoints}</td>
+                        <td>${p.weeklyPoints[gw] || 0}</td>
+                        <td>${weekStats.goals || 0}</td>
+                        <td>${weekStats.assists || 0}</td>
+                        <td>${weekStats.clean_sheet ? '✓' : '-'}</td>
+                    </tr>
+                `;
+            }).join('');
+            
+            document.getElementById('all-players-table').innerHTML = html;
+        }
+
+        document.getElementById('all-player-search').addEventListener('input', renderPlayersPage);
+
+        // =====================================================
+        // LEADERBOARD
+        // =====================================================
+        
+        let leaderboardWeek = 0; // 0 = overall
+
+        function renderLeaderboard() {
+            const gw = gameData.currentGameweek;
+            const displayWeek = leaderboardWeek === 0 ? 'Overall' : `Gameweek ${leaderboardWeek}`;
+            document.getElementById('leaderboard-week').textContent = displayWeek;
+            
+            let managers = [...gameData.managers];
+            
+            if (leaderboardWeek === 0) {
+                managers.sort((a, b) => b.totalPoints - a.totalPoints);
+            } else {
+                managers.sort((a, b) => 
+                    (b.weeklyPoints[leaderboardWeek] || 0) - (a.weeklyPoints[leaderboardWeek] || 0)
+                );
+            }
+            
+            const html = managers.map((m, i) => {
+                const rank = i + 1;
+                const gwPoints = m.weeklyPoints[gw] || 0;
+                let trophy = '';
+                if (rank === 1) trophy = '<span class="trophy">🥇</span>';
+                else if (rank === 2) trophy = '<span class="trophy">🥈</span>';
+                else if (rank === 3) trophy = '<span class="trophy">🥉</span>';
+                
+                return `
+                    <tr>
+                        <td class="rank-cell rank-${rank}">${trophy}${rank}</td>
+                        <td>${m.name}</td>
+                        <td><strong>${m.teamName}</strong></td>
+                        <td>${gwPoints}</td>
+                        <td style="color: var(--accent); font-weight: 600;">${m.totalPoints}</td>
+                    </tr>
+                `;
+            }).join('');
+            
+            document.getElementById('leaderboard-table').innerHTML = html;
+        }
+
+        function changeLeaderboardWeek(delta) {
+            leaderboardWeek += delta;
+            if (leaderboardWeek < 0) leaderboardWeek = gameData.currentGameweek;
+            if (leaderboardWeek > gameData.currentGameweek) leaderboardWeek = 0;
+            renderLeaderboard();
+        }
+
+        // =====================================================
+        // ADMIN PANEL
+        // =====================================================
+        
+        function renderAdmin() {
+            // Populate player dropdown for manual stats
+            const select = document.getElementById('manual-stats-player');
+            select.innerHTML = gameData.players
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .map(p => `<option value="${p.id}">${p.name} (${p.position})</option>`)
+                .join('');
+            
+            // Update gameweek options
+            const gwSelect = document.getElementById('stats-gameweek');
+            gwSelect.innerHTML = '';
+            for (let i = 1; i <= 38; i++) {
+                gwSelect.innerHTML += `<option value="${i}" ${i === gameData.currentGameweek ? 'selected' : ''}>Week ${i}</option>`;
+            }
+        }
+
+        // Add player form
+        document.getElementById('add-player-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('new-player-name').value.trim();
+            const position = document.getElementById('new-player-position').value;
+            const price = parseFloat(document.getElementById('new-player-price').value);
+            
+            if (!name) return;
+            
+            const newId = Math.max(...gameData.players.map(p => p.id), 0) + 1;
+            gameData.players.push({
+                id: newId,
+                name,
+                position,
+                price,
+                totalPoints: 0,
+                weeklyPoints: {}
+            });
+            
+            saveData();
+            e.target.reset();
+            showToast(`${name} added to players`, 'success');
+            renderAdmin();
+        });
+
+        // Add manager form
+        document.getElementById('add-manager-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('new-manager-name').value.trim();
+            const teamName = document.getElementById('new-team-name').value.trim();
+            
+            if (!name || !teamName) return;
+            
+            const newId = Math.max(...gameData.managers.map(m => m.id), 0) + 1;
+            gameData.managers.push({
+                id: newId,
+                name,
+                teamName,
+                squad: [],
+                totalPoints: 0,
+                weeklyPoints: {}
+            });
+            
+            saveData();
+            e.target.reset();
+            showToast(`${name} added as manager`, 'success');
+        });
+
+        // File upload for stats
+        document.getElementById('stats-upload').addEventListener('click', () => {
+            document.getElementById('stats-file').click();
+        });
+
+        document.getElementById('stats-file').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const content = event.target.result;
+                const gw = parseInt(document.getElementById('stats-gameweek').value);
+                
+                try {
+                    let stats;
+                    if (file.name.endsWith('.json')) {
+                        stats = JSON.parse(content);
+                    } else {
+                        // Parse CSV
+                        stats = parseCSV(content);
+                    }
+                    
+                    processStats(stats, gw);
+                    showToast(`Stats uploaded for Gameweek ${gw}`, 'success');
+                } catch (error) {
+                    showToast('Error parsing file: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        function parseCSV(content) {
+            const lines = content.trim().split('\n');
+            const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+            
+            return lines.slice(1).map(line => {
+                const values = line.split(',');
+                const obj = {};
+                headers.forEach((header, i) => {
+                    obj[header] = values[i]?.trim();
+                });
+                return obj;
+            });
+        }
+
+        function processStats(stats, gameweek) {
+            if (!gameData.weeklyStats[gameweek]) {
+                gameData.weeklyStats[gameweek] = {};
+            }
+            
+            stats.forEach(stat => {
+                const player = gameData.players.find(p => 
+                    p.name.toLowerCase() === stat.name?.toLowerCase()
+                );
+                
+                if (player) {
+                    const processedStats = {
+                        goals: parseInt(stat.goals) || 0,
+                        assists: parseInt(stat.assists) || 0,
+                        clean_sheet: stat.clean_sheet === '1' || stat.clean_sheet === 'true' || stat.clean_sheet === true,
+                        yellow_cards: parseInt(stat.yellow_cards) || 0,
+                        red_card: stat.red_cards === '1' || stat.red_card === '1' || stat.red_card === true,
+                        minutes_played: parseInt(stat.minutes_played) || 0,
+                        goals_conceded: parseInt(stat.goals_conceded) || 0
+                    };
+                    
+                    gameData.weeklyStats[gameweek][player.id] = processedStats;
+                    
+                    const points = calculatePoints(processedStats, player.position);
+                    player.weeklyPoints[gameweek] = points;
+                    player.totalPoints = Object.values(player.weeklyPoints).reduce((a, b) => a + b, 0);
+                }
+            });
+            
+            // Update manager points based on their squads
+            gameData.managers.forEach(manager => {
+                let weekPoints = 0;
+                manager.squad.forEach(playerId => {
+                    const player = gameData.players.find(p => p.id === playerId);
+                    if (player) {
+                        weekPoints += player.weeklyPoints[gameweek] || 0;
+                    }
+                });
+                manager.weeklyPoints[gameweek] = weekPoints;
+                manager.totalPoints = Object.values(manager.weeklyPoints).reduce((a, b) => a + b, 0);
+            });
+            
+            gameData.currentGameweek = Math.max(gameData.currentGameweek, gameweek);
+            saveData();
+        }
+
+        function submitManualStats() {
+            const playerId = parseInt(document.getElementById('manual-stats-player').value);
+            const gw = parseInt(document.getElementById('stats-gameweek').value);
+            
+            const stats = {
+                goals: parseInt(document.getElementById('manual-goals').value) || 0,
+                assists: parseInt(document.getElementById('manual-assists').value) || 0,
+                clean_sheet: document.getElementById('manual-clean-sheet').value === '1',
+                yellow_cards: parseInt(document.getElementById('manual-yellows').value) || 0,
+                red_card: document.getElementById('manual-red').value === '1',
+                minutes_played: parseInt(document.getElementById('manual-minutes').value) || 0
+            };
+            
+            if (!gameData.weeklyStats[gw]) {
+                gameData.weeklyStats[gw] = {};
+            }
+            gameData.weeklyStats[gw][playerId] = stats;
+            
+            const player = gameData.players.find(p => p.id === playerId);
+            if (player) {
+                const points = calculatePoints(stats, player.position);
+                player.weeklyPoints[gw] = points;
+                player.totalPoints = Object.values(player.weeklyPoints).reduce((a, b) => a + b, 0);
+            }
+            
+            // Recalculate manager points
+            gameData.managers.forEach(manager => {
+                if (manager.squad.includes(playerId)) {
+                    let weekPoints = 0;
+                    manager.squad.forEach(pid => {
+                        const p = gameData.players.find(pl => pl.id === pid);
+                        if (p) {
+                            weekPoints += p.weeklyPoints[gw] || 0;
+                        }
+                    });
+                    manager.weeklyPoints[gw] = weekPoints;
+                    manager.totalPoints = Object.values(manager.weeklyPoints).reduce((a, b) => a + b, 0);
+                }
+            });
+            
+            gameData.currentGameweek = Math.max(gameData.currentGameweek, gw);
+            saveData();
+            showToast(`Stats saved for ${player.name}`, 'success');
+        }
+
+        // Data export/import
+        function exportData() {
+            const dataStr = JSON.stringify(gameData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `fantasy-league-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            
+            URL.revokeObjectURL(url);
+            showToast('Data exported successfully', 'success');
+        }
+
+        document.getElementById('import-file').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                try {
+                    const importedData = JSON.parse(event.target.result);
+                    if (importedData.players && importedData.managers) {
+                        gameData = importedData;
+                        saveData();
+                        showToast('Data imported successfully', 'success');
+                        renderDashboard();
+                    } else {
+                        throw new Error('Invalid data format');
+                    }
+                } catch (error) {
+                    showToast('Error importing data: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        function resetAllData() {
+            if (!confirm('Are you sure? This will delete ALL data including players, managers, and stats!')) return;
+            if (!confirm('This cannot be undone. Really reset everything?')) return;
+            
+            gameData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveData();
+            showToast('All data has been reset', 'success');
+            renderDashboard();
+        }
+
+        // =====================================================
+        // TOAST NOTIFICATIONS
+        // =====================================================
+        
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `${type === 'success' ? '✓' : '⚠'} ${message}`;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // =====================================================
+        // INITIALIZATION
+        // =====================================================
+        
+        renderDashboard();
+    </script>
+</body>
+</html>
